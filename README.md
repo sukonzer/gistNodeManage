@@ -1,6 +1,6 @@
 # gistNodeManage
 
-节点注册端：部署脚本把生成的节点 POST 过来，这里按 `source` 整组替换写进私有 Gist 的 `nodes` 文件。只做写入，没有订阅路由；订阅转换仍归 gistStore4workers。
+节点注册端：部署脚本把生成的节点 POST 过来，这里按 `source` 整组替换写进私有 Gist 的 `nodes` 文件。只做写入，没有订阅路由。
 
 ## 接口
 
@@ -23,7 +23,7 @@
 ## 部署
 
 ```bash
-wrangler secret put GIST_TOKEN      # 单独建一个只有 gist 权限的 PAT，不要和 gistStore4workers 共用
+wrangler secret put GIST_TOKEN      # 单独建一个只有 gist 权限的 PAT
 wrangler secret put REGISTER_TOKEN  # 自己生成一串随机字符
 # wrangler.toml 里填 GIST_ID
 wrangler deploy

@@ -1,0 +1,14 @@
+name = "gist-node-manage"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+# Secrets (wrangler secret put / dashboard):
+#   GIST_TOKEN       GitHub PAT with gist scope, dedicated to this worker
+#   REGISTER_TOKEN   shared secret callers send as Authorization: Bearer
+# Vars:
+#   GIST_ID          target gist id
+#   GIST_FILE        file inside the gist, default "nodes"
+
+[vars]
+GIST_ID = ""
+GIST_FILE = "nodes"

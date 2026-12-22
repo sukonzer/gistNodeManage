@@ -1,0 +1,1 @@
+{"name":"gist-node-manage","private":true,"scripts":{"deploy":"wrangler deploy","dev":"wrangler dev","test":"node --test"},"type":"module"}

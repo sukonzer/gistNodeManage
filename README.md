@@ -25,7 +25,7 @@
 ```bash
 wrangler secret put GIST_TOKEN      # 单独建一个只有 gist 权限的 PAT
 wrangler secret put REGISTER_TOKEN  # 自己生成一串随机字符
-# wrangler.toml 里填 GIST_ID
+# 面板 Variables 里填 GIST_ID（Text 类型）
 wrangler deploy
 ```
 

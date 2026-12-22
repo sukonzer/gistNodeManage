@@ -8,9 +8,9 @@
 
 ```json
 {
-  "source": "PL-botkeep",
-  "group": "botkeep",
-  "nodes": ["hysteria2://...#PL-botkeep_hy2", "vmess://..."]
+  "source": "DE-example",
+  "group": "example",
+  "nodes": ["hysteria2://...#DE-example_hy2", "vmess://..."]
 }
 ```
 
@@ -18,7 +18,7 @@
 - 节点名必须属于该 source，否则拒绝，防止一台部署写掉别人的行。
 - 写入后回读验证，被并发写入冲掉时自动重试。
 
-`POST /api/delete-nodes`：body 给 `{"source": "PL-botkeep"}` 删整组，或 `{"nodes": ["<完整节点行>"]}` 按行删。
+`POST /api/delete-nodes`：body 给 `{"source": "DE-example"}` 删整组，或 `{"nodes": ["<完整节点行>"]}` 按行删。
 
 ## 部署
 
@@ -27,15 +27,6 @@ wrangler secret put GIST_TOKEN      # 单独建一个只有 gist 权限的 PAT
 wrangler secret put REGISTER_TOKEN  # 自己生成一串随机字符
 # wrangler.toml 里填 GIST_ID
 wrangler deploy
-```
-
-## 调用方（python-singbox native/app.py）
-
-```bash
-UPLOAD_URL=https://<registrar 域名>
-UPLOAD_TOKEN=<REGISTER_TOKEN>
-NODE_NAME=PL-botkeep   # 节点基础名，协议后缀自动加
-NODE_GROUP=botkeep     # gist 里的分组标题，可选
 ```
 
 ## 测试

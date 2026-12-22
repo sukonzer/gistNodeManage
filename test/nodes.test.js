@@ -9,39 +9,39 @@ const hy2 = (name, host = '1.2.3.4') => `hysteria2://uuid@${host}:8443/?sni=www.
 const tuic = (name) => `tuic://uuid:uuid@1.2.3.4:8444?sni=www.bing.com#${name}`;
 
 const GIST = [
-  '# botkeep',
-  hy2('PL-botkeep_hy2', '5.6.7.8'),
-  tuic('PL-botkeep_tuic'),
+  '# example',
+  hy2('DE-example_hy2', '5.6.7.8'),
+  tuic('DE-example_tuic'),
   '# cf',
-  'vless://uuid@cf.example.com:443#US-AWS_ohio-dsa',
+  'vless://uuid@cf.example.com:443#US-example_ohio',
   '',
 ].join('\n');
 
 test('nodeName reads vmess ps and fragment, strips chain suffix', () => {
   assert.equal(nodeName(vmess('DE-test_vm')), 'DE-test_vm');
-  assert.equal(nodeName(hy2('DE-test_hy2') + '|US-AWS_ohio-dsa'), 'DE-test_hy2');
+  assert.equal(nodeName(hy2('DE-test_hy2') + '|US-example_ohio'), 'DE-test_hy2');
 });
 
 test('upsert replaces the whole source set in place', () => {
-  const fresh = [hy2('PL-botkeep_hy2', '9.9.9.9')];
-  const { content, removed, added } = upsertNodes(GIST, { source: 'PL-botkeep', group: 'botkeep', nodes: fresh });
+  const fresh = [hy2('DE-example_hy2', '9.9.9.9')];
+  const { content, removed, added } = upsertNodes(GIST, { source: 'DE-example', group: 'example', nodes: fresh });
   assert.equal(removed, 2);
   assert.equal(added, 1);
   assert.ok(content.includes('9.9.9.9'));
-  assert.ok(!content.includes('PL-botkeep_tuic'));
-  assert.ok(content.indexOf('# botkeep') < content.indexOf('PL-botkeep_hy2'));
-  assert.ok(content.indexOf('PL-botkeep_hy2') < content.indexOf('# cf'));
+  assert.ok(!content.includes('DE-example_tuic'));
+  assert.ok(content.indexOf('# example') < content.indexOf('DE-example_hy2'));
+  assert.ok(content.indexOf('DE-example_hy2') < content.indexOf('# cf'));
 });
 
 test('upsert does not eat a longer name sharing the prefix', () => {
   const { content, removed } = upsertNodes(GIST, {
-    source: 'US-AWS',
+    source: 'US-example',
     group: 'cf',
-    nodes: [hy2('US-AWS_hy2')],
+    nodes: [hy2('US-example_hy2')],
   });
   assert.equal(removed, 0);
-  assert.ok(content.includes('US-AWS_ohio-dsa'));
-  assert.ok(content.includes('US-AWS_hy2'));
+  assert.ok(content.includes('US-example_ohio'));
+  assert.ok(content.includes('US-example_hy2'));
 });
 
 test('upsert into a new group appends heading at the end', () => {
@@ -50,8 +50,8 @@ test('upsert into a new group appends heading at the end', () => {
 });
 
 test('upsert is idempotent', () => {
-  const once = upsertNodes(GIST, { source: 'PL-botkeep', group: 'botkeep', nodes: [hy2('PL-botkeep_hy2')] });
-  const twice = upsertNodes(once.content, { source: 'PL-botkeep', group: 'botkeep', nodes: [hy2('PL-botkeep_hy2')] });
+  const once = upsertNodes(GIST, { source: 'DE-example', group: 'example', nodes: [hy2('DE-example_hy2')] });
+  const twice = upsertNodes(once.content, { source: 'DE-example', group: 'example', nodes: [hy2('DE-example_hy2')] });
   assert.equal(twice.content, once.content);
 });
 
@@ -63,12 +63,12 @@ test('validateAdd rejects foreign names, duplicates, bad schemes', () => {
 });
 
 test('deleteNodes by source and by exact line', () => {
-  const bySource = deleteNodes(GIST, { source: 'PL-botkeep' });
+  const bySource = deleteNodes(GIST, { source: 'DE-example' });
   assert.equal(bySource.removed, 2);
-  assert.ok(!bySource.content.includes('PL-botkeep'));
-  const byLine = deleteNodes(GIST, { nodes: [tuic('PL-botkeep_tuic')] });
+  assert.ok(!bySource.content.includes('DE-example'));
+  const byLine = deleteNodes(GIST, { nodes: [tuic('DE-example_tuic')] });
   assert.equal(byLine.removed, 1);
-  assert.ok(byLine.content.includes('PL-botkeep_hy2'));
+  assert.ok(byLine.content.includes('DE-example_hy2'));
 });
 
 function mockGist(initial) {
@@ -107,7 +107,7 @@ test('handler rejects bad token and unknown routes', async () => {
 test('handler adds nodes through the gist API and verifies', async () => {
   const gist = mockGist(GIST);
   const resp = await handleRequest(
-    post('/api/add-nodes', { source: 'PL-botkeep', group: 'botkeep', nodes: [hy2('PL-botkeep_hy2', '9.9.9.9')] }),
+    post('/api/add-nodes', { source: 'DE-example', group: 'example', nodes: [hy2('DE-example_hy2', '9.9.9.9')] }),
     ENV,
     gist.fetchImpl,
   );
